@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя | Premier Auto</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">Premier Auto</h1>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="login.html">Вход</a></li>
+                    <li><a href="register.html">Регистрация</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="profile-section">
+            <div class="container">
+                <h2>Профиль пользователя</h2>
+                
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <div class="avatar-placeholder">
+                            U
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h3>Тестовый @user</h3>
+                        <p><strong>Логин:</strong> @user</p>
+                        <p><strong>Email:</strong> user@example.com</p>
+                        <p><strong>Телефон:</strong> +7 999 123 45 67</p>
+                        <p><strong>Дата регистрации:</strong> 16.03.2026</p>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn-primary">Редактировать данные</button>
+                    <button class="btn-secondary">Мои автообъявления</button>
+                    <a href="login.html" class="btn-outline">Выйти</a>
+                </div>
+
+                <section class="recommended">
+                    <h3>Рекомендуемые автомобили</h3>
+                    <div class="car-grid">
+                        <div class="car-card">
+                            <div class="car-image car-1"></div>
+                            <h4>BMW X5</h4>
+                            <p class="price">4 500 000 ₽</p>
+                            <p class="specs">2023 • 45 000 км</p>
+                        </div>
+                        <div class="car-card">
+                            <div class="car-image car-2"></div>
+                            <h4>Mercedes E-Class</h4>
+                            <p class="price">3 800 000 ₽</p>
+                            <p class="specs">2022 • 32 000 км</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        .profile-section { padding: 60px 0; }
+        .profile-card { display: flex; gap: 30px; background: white; padding: 40px; border-radius: 15px; margin-bottom: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .avatar-placeholder { width: 120px; height: 120px; background: linear-gradient(135deg, #3498db, #2980b9); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; color: white; font-weight: bold; }
+        .profile-info h3 { margin: 0 0 20px; color: #1e3a5f; }
+        .profile-actions { display: flex; gap: 15px; margin-bottom: 50px; flex-wrap: wrap; }
+        .btn-primary, .btn-secondary, .btn-outline { padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-secondary { background: #95a5a6; color: white; }
+        .btn-outline { border: 2px solid #3498db; color: #3498db; }
+        .recommended h3 { margin-bottom: 30px; color: #1e3a5f; }
+    </style>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Premier Auto</p>
+        </div>
+    </footer>
+</body>
+</html>

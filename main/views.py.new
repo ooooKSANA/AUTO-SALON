@@ -1,0 +1,17 @@
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+from django.views import View
+from .models import Car
+# ... other imports
+
+@login_required
+def admin_car_view(request):
+    """Custom car admin panel - bypasses Django admin bug"""
+    if not request.user.is_staff:
+        return redirect('index')
+    
+    context = {'title': 'Управление автомобилями'}
+    return render(request, 'admin_car.html', context)

@@ -1,0 +1,132 @@
+/* Полный dark theme - overrides all sections */
+:root.dark-theme {
+  --bg-primary: #0f0f0f;
+  --bg-secondary: #1a1a1a;
+  --text-primary: #f8f9fa;
+  --text-secondary: #adb5bd;
+  --card-bg: #1e1e1e;
+  --header-bg: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+  --hero-bg: linear-gradient(135deg, #0a0a0a 0%, #16213e 50%, #1a237e 100%);
+  --primary-blue: #4dabf7;
+  --accent-gold: #ffd700;
+  --shadow-color: rgba(0,0,0,0.8);
+  --border-color: #333;
+}
+
+body.dark-theme,
+.dark-theme .container,
+.dark-theme section {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark-theme *,
+.dark-theme *::before,
+.dark-theme *::after {
+  color: var(--text-primary) !important;
+  background-color: var(--bg-secondary) !important;
+}
+
+.dark-theme header {
+  background: var(--header-bg);
+  box-shadow: 0 6px 25px var(--shadow-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dark-theme .logo, .dark-theme .nav-links a {
+  color: var(--text-primary);
+  text-shadow: 0 0 10px rgba(255,255,255,0.2);
+}
+
+.dark-theme .nav-links a:hover {
+  border-bottom-color: var(--accent-gold);
+}
+
+.dark-theme .hero {
+  background: var(--hero-bg);
+  box-shadow: inset 0 0 100px rgba(0,0,0,0.5);
+}
+
+.dark-theme .catalog {
+  background: var(--bg-secondary);
+  padding: 80px 0;
+}
+
+.dark-theme .services {
+  background: var(--bg-primary);
+  padding: 80px 0;
+}
+
+.dark-theme .services-grid .service-item,
+.dark-theme .car-card,
+.dark-theme .profile-card,
+.dark-theme .admin-form,
+.dark-theme .stat-card,
+.dark-theme .users-table {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 32px var(--shadow-color);
+}
+
+.dark-theme .car-card:hover,
+.dark-theme .service-item:hover {
+  box-shadow: 0 12px 40px rgba(77, 171, 247, 0.4);
+  transform: translateY(-4px);
+}
+
+.dark-theme h1, .dark-theme h2, .dark-theme h3,
+.dark-theme .price, .dark-theme .stat-number {
+  color: var(--text-primary);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.dark-theme .specs, .dark-theme p,
+.dark-theme .contact-info p {
+  color: var(--text-secondary);
+}
+
+.dark-theme .contact-info {
+  background: var(--header-bg);
+  border: 1px solid var(--border-color);
+}
+
+.dark-theme footer {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.dark-theme .btn-primary {
+  background: var(--primary-blue);
+}
+
+.dark-theme .btn-primary:hover {
+  background: #2563eb;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+.dark-theme .users-table thead {
+  background: var(--header-bg);
+}
+
+.dark-theme .users-table tbody tr:nth-child(even) {
+  background: #252525;
+}
+
+.dark-theme .users-table tbody tr:hover {
+  background: #3b82f6;
+  color: white;
+}
+
+.dark-theme .empty-message {
+  color: var(--text-secondary);
+}
+
+.dark-theme button#themeToggle {
+  background: rgba(59,130,246,0.9);
+  box-shadow: 0 2px 8px rgba(59,130,246,0.5);
+}
+
+.dark-theme button#themeToggle:hover {
+  background: #2563eb;
+  transform: scale(1.05);
+}

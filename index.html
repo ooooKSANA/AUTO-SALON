@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автосалон Premier Auto</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">Premier Auto</h1>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">Главная</a></li>
+<li><a href="catalog.html">Каталог</a></li>
+                    <li><a href="/#services">Услуги</a></li>
+                    <li><a href="/#contacts">Контакты</a></li>
+<li id="authLinks">
+                        <a href="login.html">Вход</a> | <a href="register.html">Регистрация</a> | <a href="admin.html">Админ</a>
+                    </li>
+                    <li id="userInfo" style="display:none;">
+                        <span id="userName"></span> | <a href="#" id="logoutLink">Выход</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="container">
+                <h2>Ваш идеальный автомобиль ждёт вас</h2>
+                <p>Премиальные автомобили с гарантией качества</p>
+            </div>
+        </section>
+
+        <section id="services" class="services">
+            <div class="container">
+                <h2>Наши услуги</h2>
+                <div class="services-grid">
+                    <div class="service-item">
+                        <h3>Продажа автомобилей</h3>
+                        <p>Широкий выбор новых и подержанных автомобилей с пробегом</p>
+                    </div>
+                    <div class="service-item">
+                        <h3>Трейд-ин</h3>
+                        <p>Обменяйте ваш автомобиль на новый с доплатой</p>
+                    </div>
+                    <div class="service-item">
+                        <h3>Кредитование</h3>
+                        <p>Выгодные условия автокредита от ведущих банков</p>
+                    </div>
+                    <div class="service-item">
+                        <h3>Страхование</h3>
+                        <p>Оформим ОСАГО и КАСКО в день покупки</p>
+                    </div>
+                    <div class="service-item">
+                        <h3>Техническое обслуживание</h3>
+                        <p>Сервисное обслуживание и ремонт автомобилей</p>
+                    </div>
+                    <div class="service-item">
+                        <h3>Доставка</h3>
+                        <p>Доставим автомобиль в любой город России</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacts" class="contacts">
+            <div class="container">
+                <h2>Контакты</h2>
+                <div class="contacts-content">
+                    <div class="contact-info">
+                        <h3>Premier Auto</h3>
+                        <p>Адрес: г. Москва, ул. Автомобильная, д. 25</p>
+                        <p>Телефон: +7 (495) 123-45-67</p>
+                        <p>Email: info@premierauto.ru</p>
+                        <p>Режим работы: Ежедневно с 09:00 до 21:00</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Premier Auto. Все права защищены.</p>
+            <p><a href="login.html" style="color: #3498db;">Вход в систему</a></p>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check user login status
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        const authLinks = document.getElementById('authLinks');
+        const userInfo = document.getElementById('userInfo');
+        const userName = document.getElementById('userName');
+        
+        if (user) {
+            if (authLinks) authLinks.style.display = 'none';
+            if (userInfo) {
+                userInfo.style.display = 'flex';
+                userName.textContent = user.name;
+            }
+        }
+        
+        console.log('Premier Auto сайт готов!');
+    });
+    
+    // Logout
+    document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        localStorage.removeItem('user');
+        location.reload();
+    });
+    </script>
+</body>
+</html>
+

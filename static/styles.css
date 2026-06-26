@@ -1,0 +1,305 @@
+/* Основные стили */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f5f5f5;
+
+    /* Sticky footer (body как flex-контейнер) */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+/* Если футер всё равно не прижимается — сделаем main flex-контейнером */
+main {
+    flex: 1;
+}
+
+
+
+footer {
+    background-color: #333;
+    color: #fff;
+    padding: 20px 0;
+    flex-shrink: 0; /* чтобы footer не "уезжал" вверх из-за flex-раскладки */
+}
+
+
+
+main {
+    flex: 1;
+}
+
+/* Чтобы футер всегда был внизу при малом контенте (sticky footer) */
+html { min-height: 100%; }
+/* body уже задан как flex-column выше */
+/* main уже задан как flex выше */
+
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Хедер */
+header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+    color: white;
+    padding: 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    border-bottom: 3px solid #1e40af;
+}
+
+header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    transition: opacity 0.3s;
+    padding: 5px 10px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.nav-links a:hover {
+    opacity: 0.7;
+    border-bottom: 2px solid white;
+}
+
+/* Информация о пользователе */
+#userInfo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#userInfo span {
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+#userInfo a {
+    color: #ffd700 !important;
+}
+
+#userInfo a:hover {
+    border-bottom: 2px solid #ffd700;
+}
+
+/* Hero секция */
+.hero {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #3498db 100%);
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+}
+
+.hero h2 {
+    font-size: 42px;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    font-size: 20px;
+    opacity: 0.9;
+}
+
+/* Каталог */
+.catalog {
+    padding: 80px 0;
+    background-color: #fff;
+}
+
+.catalog h2 {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 50px;
+    color: #2c3e50;
+}
+
+.car-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.car-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+    border: 1px solid #e0e0e0;
+}
+
+.car-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(52, 152, 219, 0.2);
+}
+
+.car-image {
+    height: 200px;
+    background: linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 48px;
+}
+
+.car-1 { background: linear-gradient(135deg, #1a5276 0%, #2980b9 100%); }
+.car-2 { background: linear-gradient(135deg, #2c3e50 0%, #7f8c8d 100%); }
+.car-3 { background: linear-gradient(135deg, #17202a 0%, #5d6d7e 100%); }
+.car-4 { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
+.car-5 { background: linear-gradient(135deg, #7f8c8d 0%, #bdc3c7 100%); }
+.car-6 { background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); }
+
+.car-card h3 {
+    padding: 20px 20px 10px;
+    color: #2c3e50;
+    font-size: 20px;
+}
+
+.car-card .price {
+    padding: 0 20px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #3498db;
+}
+
+.car-card .specs {
+    padding: 10px 20px 20px;
+    color: #7f8c8d;
+    font-size: 14px;
+}
+
+/* Услуги */
+.services {
+    padding: 80px 0;
+    background-color: #ecf0f1;
+}
+
+.services h2 {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 50px;
+    color: #2c3e50;
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.service-item {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border-top: 4px solid #3498db;
+    transition: transform 0.3s;
+}
+
+.service-item:hover {
+    transform: translateY(-5px);
+}
+
+.service-item h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 22px;
+}
+
+.service-item p {
+    color: #7f8c8d;
+}
+
+/* Контакты */
+.contacts {
+    padding: 80px 0;
+    background-color: #fff;
+}
+
+.contacts h2 {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 50px;
+    color: #2c3e50;
+}
+
+.contacts-content {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.contact-info {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 10px;
+}
+
+.contact-info h3 {
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.contact-info p {
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+
+footer p {
+    opacity: 0.8;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .nav-links {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .hero h2 {
+        font-size: 28px;
+    }
+    
+    .car-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

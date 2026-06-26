@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль | Premier Auto</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <link rel="stylesheet" href="{% static 'profile-styles.css' %}">
+</head>
+<body>
+<header>
+        <div class="container">
+            <h1 class="logo">Premier Auto</h1>
+            <nav>
+                <ul class="nav-links" id="mainNav">
+                    <li><a href="/">Главная</a></li>
+                    <li><a href="/catalog/">Каталог</a></li>
+                    <li><a href="/#services">Услуги</a></li>
+                    <li><a href="/#contacts">Контакты</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    {% load static %}
+    <script src="{% static 'main.js' %}"></script>
+    <script src="{% static 'profile.js' %}"></script>
+
+    <main>
+        <section class="profile-section">
+            <div class="container">
+                <h2>Мой профиль</h2>
+                
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        {% if profile.avatar %}
+                            <img src="{{ profile.avatar.url }}" alt="Аватар" class="avatar-image" id="currentAvatar">
+                        {% else %}
+                            <div class="avatar-placeholder">
+                                {{ user.first_name.0|upper }}{{ user.last_name.0|upper|default:"U" }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="profile-info">
+                        <h3>{{ user.first_name }} {{ user.last_name|default:"" }}</h3>
+                        <p><strong>Логин:</strong> {{ user.username }}</p>
+                        <p><strong>Email:</strong> {{ profile.email }}</p>
+                        <p><strong>Телефон:</strong> {{ profile.phone|default:"Не указан" }}</p>
+                        <p><strong>Дата регистрации:</strong> {{ profile.created_at|date:"d.m.Y H:i" }}</p>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button id="editProfileBtn" class="btn-primary">Редактировать профиль</button>
+                    <a href="/catalog/" class="btn-secondary">Мои объявления</a>
+                </div>
+
+                <div id="profileMessage" class="message" style="display: none; margin: 10px 0;"></div>
+
+                <div id="editForm" style="display: none;">
+                    <h4>Редактировать профиль</h4>
+                    <div class="form-group">
+                        <label>Имя:</label>
+                        <input type="text" id="editFirstName" value="{{ user.first_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Фамилия:</label>
+                        <input type="text" id="editLastName" value="{{ user.last_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон:</label>
+                        <input type="tel" id="editPhone" value="{{ profile.phone }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Аватар:</label>
+                        <input type="file" id="editAvatar" accept="image/*">
+                        <div id="avatarPreview" style="margin-top: 10px;">
+                            <img id="previewImg" style="display: none; max-width: 100px; max-height: 100px; border-radius: 50%; border: 3px solid #e2e8f0;">
+                        </div>
+                    </div>
+                    <button id="saveProfileBtn" class="btn-primary">Сохранить изменения</button>
+                    <button id="cancelEditBtn" class="btn-secondary">Отмена</button>
+                </div>
+
+                <section class="recommended">
+                    <h3>Рекомендованные автомобили</h3>
+                    <div class="car-grid">
+                        {% for car in recommended_cars %}
+                        <div class="car-card">
+                            <div class="car-image car-{{ forloop.counter }}"></div>
+                            <h4>{{ car.brand }} {{ car.model }}</h4>
+                            <p class="price">{{ car.get_price_display }}</p>
+                            <p class="specs">{{ car.year }} год • {{ car.mileage|floatformat }} км</p>
+                            <button class="btn-primary">Подробнее</button>
+                        </div>
+                        {% empty %}
+                        <p>Автомобили скоро появятся в рекомендациях</p>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Premier Auto. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Fallback logout
+        document.getElementById('logoutLink')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            fetch('/api/logout/', {method: 'POST'})
+            .then(() => location.href = '/');
+        });
+    </script>
+</body>
+</html>
+

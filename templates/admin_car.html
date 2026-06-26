@@ -1,0 +1,178 @@
+car/:1  Failed to load resource: the server responded with a status of 500 (Internal Server Error)<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление автомобилями - Premier Auto</title>
+    <link rel="stylesheet" href="/static/admin-styles.css">
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="stylesheet" href="/static/car-admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <header>
+            <h1>🏎️ Управление автомобилями</h1>
+            <a href="/admin/" class="btn btn-secondary">← Назад в админ</a>
+            <a href="/profile/" class="btn btn-secondary">Профиль</a>
+            <a href="/logout/" class="btn btn-danger">Выход</a>
+        </header>
+
+        <div class="admin-content">
+            <!-- Add Car Form -->
+            <div class="admin-section">
+                <h2>➕ Добавить автомобиль</h2>
+                <form id="addCarForm" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <input type="text" name="brand" placeholder="Марка *" required>
+                        <input type="text" name="model" placeholder="Модель *" required>
+                        <input type="number" name="year" placeholder="Год" min="1900" max="2026" required>
+                        <input type="number" name="mileage" placeholder="Пробег" required>
+                        <select name="fuel_type" required>
+                            <option value="">Тип топлива</option>
+                            <option value="Бензин">Бензин</option>
+                            <option value="Дизель">Дизель</option>
+                            <option value="Гибрид">Гибрид</option>
+                            <option value="Электро">Электро</option>
+                        </select>
+                        <input type="number" name="price" placeholder="Цена (₽) *" step="0.01" required>
+                        <select name="status" required>
+                            <option value="">Статус</option>
+                            <option value="available">В наличии</option>
+                            <option value="sold">Продано</option>
+                            <option value="reserved">Забронировано</option>
+                        </select>
+                        <label><input type="checkbox" name="featured"> Избранное (главная)</label>
+                        <textarea name="description" placeholder="Описание"></textarea>
+                        <input type="file" name="image" accept="image/*">
+                        <button type="submit" class="btn btn-primary">Добавить авто</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Cars List -->
+            <div class="admin-section">
+                <h2>📋 Автомобили ({{ cars|length }})</h2>
+                <div class="search-filter">
+                    <input type="text" id="carSearch" placeholder="Поиск по марке/модели...">
+                    <select id="statusFilter">
+                        <option value="">Все статусы</option>
+                        <option value="available">В наличии</option>
+                        <option value="sold">Продано</option>
+                        <option value="reserved">Забронировано</option>
+                    </select>
+                </div>
+                <div id="carsList" class="cars-grid">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let cars = [];
+            
+            async function loadCars() {
+                try {
+                    const res = await fetch('/api/cars/');
+                    cars = await res.json();
+                    renderCars();
+                } catch (e) {
+                    console.error('Load error:', e);
+                }
+            }
+
+            function renderCars(filter = '', status = '') {
+                const container = document.getElementById('carsList');
+                const filtered = cars.filter(car => 
+                    !filter || car.brand.toLowerCase().includes(filter.toLowerCase()) || 
+                    car.model.toLowerCase().includes(filter.toLowerCase())
+                ).filter(car => !status || car.status === status);
+                
+                container.innerHTML = filtered.map(car => `
+                    <div class="car-card">
+                        ${car.image ? `<img src="/media/cars/${car.image}" alt="${car.brand}">` : '<div class="no-image">Нет фото</div>'}
+                        <h3>${car.brand} ${car.model}</h3>
+                        <div class="car-info">
+                            <span>${car.year}г</span>
+                            <span>${car.mileage.toLocaleString()} км</span>
+                            <span>${car.fuel_type}</span>
+                        </div>
+                        <div class="car-price">${parseInt(car.price).toLocaleString()} ₽</div>
+                        <div class="car-status ${car.status}">${car.status === 'available' ? 'В наличии' : car.status === 'sold' ? 'Продано' : 'Забронировано'}</div>
+                        <div class="car-actions">
+                            <button onclick="editCar(${car.id})" class="btn btn-warning">✏️ Изменить</button>
+                            <button onclick="deleteCar(${car.id})" class="btn btn-danger">🗑️ Удалить</button>
+                        </div>
+                    </div>
+                `).join('') || '<p>Автомобили не найдены</p>';
+            }
+
+            document.getElementById('addCarForm').onsubmit = async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                
+                try {
+                    await fetch('/api/cars/add/', {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                    });
+                    loadCars();
+                    e.target.reset();
+                    alert('Автомобиль добавлен!');
+                } catch (e) {
+                    alert('Ошибка добавления');
+                }
+            };
+
+            function editCar(id) {
+                const car = cars.find(c => c.id === id);
+                if (car) {
+                    const newBrand = prompt('Новая марка', car.brand);
+                    const newPrice = prompt('Новая цена', car.price);
+                    if (newBrand && newPrice) {
+                        fetch(`/api/cars/${id}/update/`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken')
+                            },
+                            body: JSON.stringify({ brand: newBrand, price: newPrice })
+                        }).then(() => loadCars());
+                    }
+                }
+            }
+
+            async function deleteCar(id) {
+                if (confirm('Удалить автомобиль?')) {
+                    await fetch(`/api/cars/${id}/delete/`, {
+                        method: 'POST',
+                        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                    });
+                    loadCars();
+                }
+            }
+
+            document.getElementById('carSearch').oninput = (e) => renderCars(e.target.value, document.getElementById('statusFilter').value);
+            document.getElementById('statusFilter').onchange = (e) => renderCars(document.getElementById('carSearch').value, e.target.value);
+
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            loadCars();
+        </script>
+    </div>
+</body>
+</html>
+

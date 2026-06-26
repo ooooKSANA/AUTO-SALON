@@ -1,0 +1,88 @@
+// Enhanced Profile page JS with smooth UX
+document.addEventListener('DOMContentLoaded', function() {
+    checkUserSession(); // From main.js
+    
+    const editBtn = document.getElementById('editProfileBtn');
+    const saveBtn = document.getElementById('saveProfileBtn');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    const profileCard = document.querySelector('.profile-card');
+    const editForm = document.getElementById('editForm');
+    const messageDiv = document.getElementById('profileMessage');
+    
+    // Edit toggle
+    if (editBtn) {
+        editBtn.addEventListener('click', function() {
+            profileCard.style.display = 'none';
+            editForm.style.display = 'block';
+            editForm.scrollIntoView({ behavior: 'smooth' });
+        });
+    }
+    
+    // Cancel
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function() {
+            editForm.style.display = 'none';
+            profileCard.style.display = 'flex';
+            clearMessage();
+        });
+    }
+    
+    // Save with loading
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function() {
+            const firstName = document.getElementById('editFirstName').value.trim();
+            const phone = document.getElementById('editPhone').value.trim();
+            
+            // Validate
+            if (!firstName || !phone.match(/^\+?[\d\s\-\(\)]{10,15}$/)) {
+                showMessage('Заполните корректные данные', 'error');
+                return;
+            }
+            
+            // Loading state
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Сохранение...';
+            saveBtn.style.opacity = '0.7';
+            
+            fetch('/api/profile/update/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({first_name: firstName, phone: phone})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Профиль обновлён!', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMessage(data.error || 'Ошибка обновления', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('Ошибка связи с сервером', 'error');
+            })
+            .finally(() => {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Сохранить';
+                saveBtn.style.opacity = '1';
+            });
+        });
+    }
+});
+
+function showMessage(text, type) {
+    if (messageDiv) {
+        messageDiv.textContent = text;
+        messageDiv.className = type === 'success' ? 'success' : 'error';
+        messageDiv.style.display = 'block';
+        setTimeout(clearMessage, 5000);
+    }
+}
+
+function clearMessage() {
+    if (messageDiv) {
+        messageDiv.style.display = 'none';
+    }
+}
+

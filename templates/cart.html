@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина | Premier Auto</title>
+    <link rel="stylesheet" href="{% load static %}{% static 'styles.css' %}">
+    <style>
+        .cart-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .cart-table th, .cart-table td { border-bottom: 1px solid #eee; padding: 12px 8px; text-align:left; }
+        .cart-empty { padding: 18px 0; color: #666; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container">
+        <h1 class="logo">Premier Auto</h1>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="/">Главная</a></li>
+                <li><a href="/catalog/">Каталог</a></li>
+                <li><a href="/#services">Услуги</a></li>
+                <li><a href="/#contacts">Контакты</a></li>
+                <li id="authLinks">
+                    <a href="/login/">Вход</a> | <a href="/register/">Регистрация</a>
+                </li>
+                <li id="userInfo" style="display:none;">
+                    <span id="userName"></span> | <a href="#" id="logoutLink">Выход</a> | <a href="/admin/">Админ</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="container" style="padding-top: 20px;">
+        <h2 style="margin-top:0;">Корзина</h2>
+
+        {% if not items %}
+            <div class="cart-empty">Корзина пуста. Добавьте автомобиль в каталоге.</div>
+            <a href="/catalog/" class="filter-btn" style="text-decoration:none; display:inline-block;">К каталогу</a>
+        {% else %}
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Авто</th>
+                        <th>Цена</th>
+                        <th>Кол-во</th>
+                        <th>Итого</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'car_detail' item.car.id %}" style="font-weight:600;">{{ item.car.brand }} {{ item.car.model }}</a>
+                            </td>
+                            <td>{{ item.car.get_price_display }}</td>
+                            <td>{{ item.qty }}</td>
+                            <td>{{ item.total_display }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="margin-top: 18px; font-weight: 700;">
+                Общая сумма: {{ total_display }}
+            </div>
+
+            <div style="margin-top: 12px;">
+                <a href="/catalog/" class="clear-btn">Добавить ещё</a>
+            </div>
+        {% endif %}
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2024 Premier Auto. Все права защищены.</p>
+    </div>
+</footer>
+
+<script src="{% load static %}{% static 'main.js' %}"></script>
+</body>
+</html>
+

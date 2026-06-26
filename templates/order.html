@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа | Premier Auto</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        .order-item { display: flex; align-items: center; padding: 20px; border-bottom: 1px solid #ecf0f1; gap: 20px; }
+        .order-item:last-child { border-bottom: none; }
+        .order-item-info { flex: 1; }
+        .order-item-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-control { display: flex; align-items: center; gap: 5px; }
+        .qty-btn { width: 30px; height: 30px; border: 1px solid #ddd; background: #fff; border-radius: 4px; cursor: pointer; font-size: 18px; }
+        .qty-btn:hover { background: #3498db; color: white; border-color: #3498db; }
+        .qty-input { width: 50px; text-align: center; padding: 5px; border: 1px solid #ddd; border-radius: 4px; }
+        .remove-btn { color: #e74c3c; background: none; border: none; cursor: pointer; font-size: 24px; padding: 5px; }
+        .remove-btn:hover { color: #c0392b; }
+        .order-total { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; padding: 20px 30px; border-radius: 10px; text-align: right; font-size: 24px; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">Premier Auto</div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">Главная</a></li>
+                    <li><a href="/catalog/">Каталог</a></li>
+                    <li><a href="/#services">Услуги</a></li>
+                    <li><a href="/#contacts">Контакты</a></li>
+                    <li><a href="/profile/">Профиль</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container" style="padding: 60px 20px;">
+            <h1 style="text-align: center; margin-bottom: 40px; color: #2c3e50;">Оформление заказа</h1>
+            
+            {% if items %}
+                <div style="max-width: 900px; margin: 0 auto;">
+                    <div style="background: white; padding: 20px 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        
+                        {% for item in items %}
+                            <div class="order-item" data-car-id="{{ item.car.id }}">
+                                <div class="order-item-info">
+                                    <h3 style="color: #2c3e50; margin-bottom: 5px;">{{ item.car.brand }} {{ item.car.model }}</h3>
+                                    <p style="color: #7f8c8d; font-size: 14px; margin-bottom: 10px;">
+                                        {{ item.car.year }} год • {{ item.car.mileage }} км • {{ item.car.fuel_type }}
+                                    </p>
+                                    <p style="color: #3498db; font-size: 20px; font-weight: bold;">
+                                        {{ item.car.get_price_display }}
+                                    </p>
+                                </div>
+                                
+                                <div class="order-item-controls">
+                                    <form method="post" action="{% url 'update_order_qty' item.car.id %}" class="qty-control">
+                                        {% csrf_token %}
+                                        <button type="button" class="qty-btn" onclick="changeQty({{ item.car.id }}, -1)">−</button>
+                                        <input type="number" name="qty" value="{{ item.qty }}" min="1" class="qty-input" id="qty-{{ item.car.id }}" onchange="updateQty({{ item.car.id }})">
+                                        <button type="button" class="qty-btn" onclick="changeQty({{ item.car.id }}, 1)">+</button>
+                                    </form>
+                                    
+                                    <p style="color: #27ae60; font-size: 18px; font-weight: bold; min-width: 100px; text-align: right;">
+                                        {{ item.total_display }}
+                                    </p>
+                                    
+                                    <form method="post" action="{% url 'remove_from_order' item.car.id %}" style="margin: 0;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="remove-btn" title="Удалить">×</button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        
+                        <div class="order-total">
+                            Итого: <span id="order-total">{{ total_display }}</span>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 30px; display: flex; gap: 20px; justify-content: center;">
+                            <button onclick="alert('Функция оформления в разработке')" style="background: #27ae60; color: white; padding: 15px 50px; border: none; border-radius: 5px; font-size: 18px; cursor: pointer;">
+                                Оформить заказ
+                            </button>
+                            <a href="/catalog/" style="display: inline-block; padding: 15px 40px; background: #95a5a6; color: white; text-decoration: none; border-radius: 5px; font-size: 18px;">
+                                Продолжить покупки
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 600px; margin: 0 auto;">
+                    <p style="font-size: 18px; color: #7f8c8d; margin-bottom: 30px;">Ваша корзина пуста</p>
+                    <a href="/catalog/" style="display: inline-block; padding: 15px 40px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; font-size: 18px;">
+                        Перейти в каталог
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p style="text-align: center;">© 2024 Premier Auto. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Плавное изменение количества через AJAX
+        function changeQty(carId, delta) {
+            const input = document.getElementById('qty-' + carId);
+            let qty = parseInt(input.value) || 1;
+            qty = Math.max(1, qty + delta);
+            input.value = qty;
+            updateQty(carId);
+        }
+
+        function updateQty(carId) {
+            const qty = document.getElementById('qty-' + carId).value;
+            
+            fetch(`/api/order/update/${carId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ qty: parseInt(qty) })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('order-total').textContent = data.total_display;
+                    // Если qty = 0, перезагружаем страницу (товар удалён)
+                    if (data.qty === 0) {
+                        location.reload();
+                    }
+                }
+            })
+            .catch(err => console.error('Ошибка обновления:', err));
+        }
+
+        // Получение CSRF-токена из cookie
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie) {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>

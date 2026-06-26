@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информация о машине | Premier Auto</title>
+    <link rel="stylesheet" href="{% load static %}{% static 'styles.css' %}">
+    <style>
+        .car-detail-wrap { max-width: 1100px; margin: 0 auto; padding-top: 20px; }
+        .car-detail-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: start; }
+        .car-photo {
+            min-height: 320px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 16px;
+            background: #f3f4f6;
+        }
+        .car-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .kv { display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; margin-top: 14px; }
+        .kv div { padding: 4px 0; }
+        .label { color: #6b7280; }
+        .value { font-weight: 600; }
+        .actions { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
+        @media (max-width: 900px) { .car-detail-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container">
+        <h1 class="logo">Premier Auto</h1>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="/">Главная</a></li>
+                <li><a href="/catalog/">Каталог</a></li>
+                <li><a href="/#services">Услуги</a></li>
+                <li><a href="/#contacts">Контакты</a></li>
+                <li id="authLinks">
+                    <a href="/login/">Вход</a> | <a href="/register/">Регистрация</a>
+                </li>
+                <li id="userInfo" style="display:none;">
+                    <span id="userName"></span> | <a href="#" id="logoutLink">Выход</a> | <a href="/admin/">Админ</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="car-detail-wrap">
+        <h2 style="margin-top:0;">{{ car.brand }} {{ car.model }}</h2>
+
+        <div class="car-detail-grid">
+            <div>
+                <div class="car-photo" {% if car.image %}style="background-image: url('{{ car.image.url }}');"{% endif %}></div>
+
+                <div style="margin-top: 18px; color:#374151; line-height:1.5;">
+                    <h3 style="margin:0 0 10px 0;">Описание</h3>
+                    {% if car.description %}
+                        <p style="margin:0;">{{ car.description }}</p>
+                    {% else %}
+                        <p style="margin:0; color:#6b7280;">Описание отсутствует.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="car-card">
+                <div style="font-size: 22px; font-weight: 800;">
+                    {{ car.get_price_display }}
+                </div>
+
+                <div class="kv">
+                    <div class="label">Год</div><div class="value">{{ car.year }}</div>
+                    <div class="label">Пробег</div><div class="value">{{ car.mileage }} км</div>
+                    <div class="label">Топливо</div><div class="value">{{ car.fuel_type }}</div>
+                    <div class="label">Статус</div><div class="value">{{ car.status }}</div>
+                </div>
+
+                <div class="actions">
+                    <a href="/catalog/" class="clear-btn" style="text-decoration:none;">К каталогу</a>
+                    <form method="post" action="{% url 'order_add' car.id %}" style="margin:0;">
+                        {% csrf_token %}
+                        <button type="submit" class="filter-btn">В оформление</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2024 Premier Auto. Все права защищены.</p>
+    </div>
+</footer>
+
+<script src="{% load static %}{% static 'main.js' %}"></script>
+</body>
+</html>
+

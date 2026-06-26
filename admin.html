@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Premier Auto</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: white; padding: 30px; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .stat-number { font-size: 36px; font-weight: bold; color: #3498db; }
+        .table-container { background: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: bold; color: #2c3e50; }
+        tr:hover { background: #f8f9fa; }
+        .delete-btn { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+        .cars-section { margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">Premier Auto - Админ</h1>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="admin.html">Админ-панель</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <h2>Статистика</h2>
+        <div class="stats-grid" id="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">0</div>
+                <div>Всего пользователей</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeUsers">0</div>
+                <div>Активных</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="deletedUsers">0</div>
+                <div>Удалено</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalCars">0</div>
+                <div>Автомобилей</div>
+            </div>
+        </div>
+
+        <h3>Пользователи</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Email</th>
+                        <th>Телефон</th>
+                        <th>Логин</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTable">
+                    <tr>
+                        <td colspan="6">Demo данные - в полной версии загружаются из API</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cars-section">
+            <h3>Автомобили</h3>
+            <button onclick="addCarDemo()" style="background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-bottom: 20px;">+ Добавить авто</button>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Марка</th>
+                            <th>Модель</th>
+                            <th>Год</th>
+                            <th>Цена</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="carsTable">
+                        <tr>
+                            <td colspan="6">Demo автомобилей</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Demo данные для админки
+        const demoUsers = [
+            { id: 1, name: 'Иван Иванов', email: 'ivan@example.com', phone: '+7(900)123-45-67', login: 'ivan' },
+            { id: 2, name: 'Мария Петрова', email: 'maria@example.com', phone: '+7(900)987-65-43', login: 'maria' }
+        ];
+
+        const demoCars = [
+            { brand: 'BMW', model: 'X5', year: 2023, price: '4 850 000 ₽', status: 'available' },
+            { brand: 'Mercedes', model: 'E-Class', year: 2024, price: '4 200 000 ₽', status: 'reserved' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Заполнить статистику
+            document.getElementById('totalUsers').textContent = '12';
+            document.getElementById('activeUsers').textContent = '10';
+            document.getElementById('deletedUsers').textContent = '2';
+            document.getElementById('totalCars').textContent = '8';
+
+            // Заполнить таблицу пользователей
+            const usersTable = document.getElementById('usersTable');
+            demoUsers.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td>${user.login}</td>
+                    <td><button class="delete-btn" onclick="deleteUser(${user.id})">Удалить</button></td>
+                `;
+                usersTable.appendChild(tr);
+            });
+
+            // Заполнить таблицу авто
+            const carsTable = document.getElementById('carsTable');
+            demoCars.forEach(car => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${car.brand}</td>
+                    <td>${car.model}</td>
+                    <td>${car.year}</td>
+                    <td>${car.price}</td>
+                    <td>${car.status}</td>
+                    <td>
+                        <button onclick="editCar('${car.brand} ${car.model}')" style="background: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 4px; margin-right: 5px;">Изменить</button>
+                        <button class="delete-btn" onclick="deleteCar('${car.brand} ${car.model}')">Удалить</button>
+                    </td>
+                `;
+                carsTable.appendChild(tr);
+            });
+        });
+
+        function deleteUser(id) {
+            if (confirm('Удалить пользователя?')) {
+                alert('Пользователь удалён (demo)');
+            }
+        }
+
+        function editCar(name) {
+            alert(`Редактирование ${name} (demo функция)`);
+        }
+
+        function deleteCar(name) {
+            if (confirm(`Удалить авто ${name}?`)) {
+                alert(`Авто ${name} удалено (demo)`);
+            }
+        }
+
+        function addCarDemo() {
+            alert('Добавление автомобиля (demo - в полной версии открывается форма)');
+        }
+    </script>
+</body>
+</html>
+

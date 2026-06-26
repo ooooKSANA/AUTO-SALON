@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог автомобилей | Premier Auto</title>
+    <link rel="stylesheet" href="{% load static %}{% static 'styles.css' %}">
+    <link rel="stylesheet" href="{% load static %}{% static 'catalog-filters.css' %}">
+    <style>
+        .filters-float-left {
+            position: absolute;
+            left: 20px;
+            top: 200px;
+            z-index: 10;
+        }
+
+        .catalog-centered {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 20px;
+        }
+
+        .car-grid-three {
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 30px !important;
+        }
+        .car-card {
+            min-width: 350px;
+        }
+        .results-count {
+            text-align: center;
+        }
+
+        @media (max-width: 1200px) {
+            .car-grid-three {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        @media (max-width: 768px) {
+            .catalog-centered {
+                margin-left: 0 !important;
+            }
+            .filters-float-left {
+                position: static;
+                left: auto;
+                top: auto;
+            }
+            .results-count {
+                margin-left: 0;
+            }
+            .car-grid-three {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">Premier Auto</h1>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">Главная</a></li>
+                    <li><a href="/catalog/">Каталог</a></li>
+                    <li><a href="/#services">Услуги</a></li>
+                    <li><a href="/#contacts">Контакты</a></li>
+                    <li id="authLinks">
+                        <a href="/login/">Вход</a> | <a href="/register/">Регистрация</a>
+                    </li>
+                    <li id="userInfo" style="display: none;">
+                        <span id="userName"></span> | <a href="#" id="logoutLink">Выход</a> | <a href="/admin/">Админ</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="catalog" class="catalog">
+            <div class="container">
+                <h2>Каталог автомобилей</h2>
+                <p class="results-count">Результатов: {{ cars|length }} {{ cars|length|pluralize:"автомобиля,автомобиля,автомобилей" }}</p>
+
+
+
+<div class="catalog-filters-wrap" id="catalogFiltersWrap" style="display:none"></div>
+
+
+                <button type="button" class="filters-toggle" id="filtersToggle">Фильтры</button>
+
+                <aside class="filters-float-left filter-sidebar" id="filterSidebar">
+                    <h3>Фильтры</h3>
+                    <form method="get">
+
+
+                        <div class="filter-group">
+                            <label for="brand">Марка автомобиля</label>
+                            <select name="brand" id="brand">
+                                <option value="">Все марки</option>
+                                {% for b in brands %}
+                                    <option value="{{ b }}" {% if filter_brand == b %}selected{% endif %}>{{ b }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="fuel_type">Тип топлива</label>
+                            <select name="fuel_type" id="fuel_type">
+                                <option value="">Все типы</option>
+                                {% for f in fuel_types %}
+                                    <option value="{{ f }}" {% if filter_fuel_type == f %}selected{% endif %}>{{ f }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="mileage">Пробег (км)</label>
+                            <input
+                                type="number"
+                                name="mileage"
+                                id="mileage"
+                                placeholder="Напр. 50000"
+                                min="0"
+                                step="1"
+                                value="{{ filter_mileage|default:'' }}"
+                            />
+                        </div>
+                        <div class="filter-actions">
+                            <button type="submit" class="filter-btn">Применить</button>
+                            {% if filter_brand or filter_fuel_type or filter_mileage %}
+                                <a href="{% url 'catalog' %}" class="clear-btn">Очистить</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </aside>
+
+                <div class="catalog-centered">
+                    <div class="car-grid car-grid-three" style="justify-content:center;">
+                        {% for car in cars %}
+                            <div class="car-card">
+                                <a href="{% url 'car_detail' car.id %}" style="text-decoration:none; color: inherit; display:block;">
+                                    <div class="car-image" {% if car.image %}style="background-image: url('{{ car.image.url }}'); background-size: cover; background-position: center;"{% endif %}></div>
+                                    <h3 style="margin-top: 10px;">{{ car.brand }} {{ car.model }}</h3>
+                                </a>
+                                <p class="price">{{ car.get_price_display }}</p>
+                                <p class="specs">{{ car.year }} год • {{ car.mileage }} км • {{ car.fuel_type }}</p>
+
+                                <form method="post" action="{% url 'order_add' car.id %}" style="margin-top: 10px; position: relative; z-index: 2;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="filter-btn" style="pointer-events: auto;">В оформление</button>
+                                </form>
+
+                            </div>
+                        {% empty %}
+                            <div class="car-card placeholder">
+                                <div class="car-image"></div>
+                                <h3>Автомобили скоро появятся</h3>
+                                <p class="price">Подготовка...</p>
+                                <p class="specs">Добавьте автомобили в админ-панели</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Premier Auto. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        (function(){
+            const btn = document.getElementById('filtersToggle');
+            const sidebar = document.getElementById('filterSidebar');
+            if(!btn || !sidebar) return;
+            console.log('filtersToggle exists, sidebar exists');
+
+            btn.addEventListener('click', () => {
+                sidebar.classList.toggle('filter-open');
+                console.log('filter-open:', sidebar.classList.contains('filter-open'));
+            });
+
+        })();
+    </script>
+    <script src="{% load static %}{% static 'main.js' %}"></script>
+</body>
+</html>
+

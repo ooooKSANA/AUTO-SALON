@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель | Premier Auto</title>
+    <link rel="stylesheet" href="{% load static %}{% static 'styles.css' %}">
+    <link rel="stylesheet" href="{% load static %}{% static 'admin-styles.css' %}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">Premier Auto</h1>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">На сайт</a></li>
+                    <li><a href="/admin/">Пользователи</a></li>
+                    <li><a href="#" id="logoutLink">Выход</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="admin-section">
+            <div class="container">
+                <h2>Админ-панель</h2>
+                
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <h3>Всего пользователей</h3>
+                        <p class="stat-number" id="totalUsers">{{ total_users }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Активных</h3>
+                        <p class="stat-number" id="activeUsers">{{ active_users }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Удалено</h3>
+                        <p class="stat-number" id="deletedCount">{{ deleted_count }}</p>
+                    </div>
+                </div>
+
+                <div class="users-section">
+                    <h3>Список пользователей</h3>
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Телефон</th>
+                                <th>Логин</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            {% for user in users %}
+                                {% if user.user.username != 'admin' %}
+                            <tr data-user-id="{{ user.id }}">
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.user.first_name|default:"-" }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.phone }}</td>
+                                <td>{{ user.user.username }}</td>
+                                <td>
+                                    <button class="btn-delete" onclick="deleteUser({{ user.id }})">Удалить</button>
+                                </td>
+                            </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+
+                <div class="deleted-section">
+                    <h3>Удалённые пользователи</h3>
+                    <table class="users-table deleted-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Телефон</th>
+                                <th>Логин</th>
+                                <th>Удалён</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deletedTableBody">
+                            {% for user in deleted_users %}
+                            <tr>
+                                <td>{{ user.id|default:"-" }}</td>
+                                <td>{{ user.name|default:"-" }}</td>
+                                <td>{{ user.email|default:"-" }}</td>
+                                <td>{{ user.phone|default:"-" }}</td>
+                                <td>{{ user.login|default:"-" }}</td>
+                                <td>{{ user.deleted_at|date:"d.m.Y H:i"|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="empty-message">Нет удалённых пользователей</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Cars Management Section -->
+                <div class="cars-section">
+                    <h3>🚗 <a href="/admin/car/" style="text-decoration: none; color: inherit;">Автомобили</a></h3>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Premier Auto. Админ-панель.</p>
+        </div>
+    </footer>
+
+    {% load static %}
+    <script src="{% static 'admin.js' %}"></script>
+
+</body>
+</html>
+
+

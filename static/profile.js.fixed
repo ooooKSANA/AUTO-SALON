@@ -1,0 +1,142 @@
+// Fixed Profile editing JS - safe null checks
+document.addEventListener('DOMContentLoaded', function() {
+    const editBtn = document.getElementById('editProfileBtn');
+    const saveBtn = document.getElementById('saveProfileBtn');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    const logoutBtn = document.getElementById('profileLogoutBtn');
+    const profileCard = document.querySelector('.profile-card');
+    const editForm = document.getElementById('editForm');
+    const messageDiv = document.getElementById('profileMessage');
+    const avatarInput = document.getElementById('editAvatar');
+    const previewImg = document.getElementById('previewImg');
+
+    function clearMessage() {
+        if (messageDiv) messageDiv.style.display = 'none';
+    }
+
+    function showMessage(text, type) {
+        if (messageDiv) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(clearMessage, 5000);
+        }
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Logout
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Выйти из аккаунта?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.href = '/logout/';
+            }
+        });
+    }
+
+    // Edit
+    if (editBtn && profileCard && editForm) {
+        editBtn.addEventListener('click', function() {
+            profileCard.style.display = 'none';
+            editForm.style.display = 'block';
+            editForm.scrollIntoView({ behavior: 'smooth' });
+        });
+    }
+
+    // Cancel - SAFE
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function() {
+            if (editForm) editForm.style.display = 'none';
+            if (profileCard) profileCard.style.display = 'flex';
+            clearMessage();
+            if (avatarInput) avatarInput.value = '';
+            if (previewImg) previewImg.style.display = 'none';
+        });
+    }
+
+    // Avatar preview
+    if (avatarInput && previewImg) {
+        avatarInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Save
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function() {
+            const firstNameEl = document.getElementById('editFirstName');
+            const lastNameEl = document.getElementById('editLastName');
+            const phoneEl = document.getElementById('editPhone');
+            if (!firstNameEl || !phoneEl) return;
+
+            const firstName = firstNameEl.value.trim();
+            const lastName = lastNameEl ? lastNameEl.value.trim() : '';
+            const phone = phoneEl.value.trim();
+            
+            if (!firstName || !phone.match(/^[\\+]?[\\d\\s\\-\\(\\)]{10,15}$/)) {
+                showMessage('Заполните имя и телефон', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('first_name', firstName);
+            formData.append('last_name', lastName);
+            formData.append('phone', phone);
+            if (avatarInput && avatarInput.files[0]) {
+                formData.append('avatar', avatarInput.files[0]);
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Сохранение...';
+
+            fetch('/api/profile/update/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('Профиль обновлён!', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMessage(data.error || 'Ошибка', 'error');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showMessage('Сервер ошибка', 'error');
+            })
+            .finally(() => {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Сохранить изменения';
+            });
+        });
+    }
+});
